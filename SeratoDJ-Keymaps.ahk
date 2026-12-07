@@ -8,14 +8,16 @@
 ; Only active while djay Pro is the focused window.
 ;
 ; Ctrl+Alt+K  : turn the translation on/off (tray icon shows state)
-; Ctrl+F      : jumps to djay search and pauses translation so you can type;
-;               Enter, Esc or Tab turns it back on.
+; Search box  : clicking into djay's search field (or Ctrl+F) pauses the
+;               translation so you can type; leaving the field turns it back
+;               on. Enter, Esc or Tab after Ctrl+F also turns it back on.
 ;
 ; "AltGr" in djay's list = Ctrl+Alt on Windows (sent as LCtrl+RAlt here).
 ; ---------------------------------------------------------------------------
 
 global Enabled := true
 global Typing  := false
+global InSearch := false    ; cursor is in djay's search box (see below)
 A_IconTip := "SeratoDJ Keymaps: ON"
 
 ; ---- Start djay with this script, and quit when djay closes ---------------
@@ -30,7 +32,60 @@ QuitWithDjay() {
         ExitApp
 }
 
-DjayActive(*) => Enabled && !Typing && WinActive("ahk_exe djayApp.exe")
+DjayActive(*) => Enabled && !Typing && !InSearch && WinActive("ahk_exe djayApp.exe")
+
+; ---- Pause while a djay text box (the search field) has the cursor --------
+; djay's search field shows up to Windows UI Automation as an Edit control.
+; Every 100 ms, while djay is in front, ask which control has keyboard focus;
+; if it's a text box in djay, the Serato keys pause, and they come back as
+; soon as focus leaves it (click elsewhere, Enter/Esc if djay drops focus).
+; The check starts once djay's window is up and has had a few seconds to
+; load: asked any earlier, a starting djay doesn't answer properly and the
+; check never works. If it keeps failing, it reconnects.
+global UIA := ""
+global UIAErrors := 0
+if WinWait("ahk_exe djayApp.exe", , 60)
+    SetTimer StartSearchCheck, -4000
+
+StartSearchCheck() {
+    global UIA, UIAErrors := 0
+    try UIA := ComObject("{ff48dba4-60ef-4201-aa87-54103eef594e}", "{30cbe57d-d9d0-452a-ab13-7ac5ac4825ee}")
+    catch
+        return                  ; no UI Automation: Ctrl+F still pauses
+    SetTimer CheckSearchFocus, 100
+}
+
+CheckSearchFocus() {
+    global InSearch, UIAErrors
+    now := false
+    if WinActive("ahk_exe djayApp.exe") {
+        el := 0
+        try {
+            ComCall(8, UIA, "ptr*", &el)                  ; IUIAutomation::GetFocusedElement
+            if el {
+                ComCall(21, el, "int*", &ctlType := 0)    ; get_CurrentControlType
+                ComCall(20, el, "int*", &pid := 0)        ; get_CurrentProcessId
+                now := ctlType = 50004 && pid = WinGetPID("A")   ; 50004 = Edit
+            }
+            UIAErrors := 0
+        } catch {
+            if ++UIAErrors >= 20 {                        ; ~2 s of failures: reconnect
+                SetTimer CheckSearchFocus, 0
+                SetTimer StartSearchCheck, -1000
+            }
+        }
+        if el
+            ObjRelease(el)
+    }
+    if now = InSearch
+        return
+    InSearch := now
+    A_IconTip := "SeratoDJ Keymaps: " (!Enabled ? "OFF" : now ? "paused (search)" : "ON")
+    if Enabled && !Typing {
+        ToolTip now ? "Typing in search (Serato keys paused)" : "Serato keys on"
+        SetTimer () => ToolTip(), -1200
+    }
+}
 
 ; Send a djay "AltGr" chord, e.g. AltGr("3") or AltGr("5", "+") for Shift+AltGr+5
 AltGr(key, extra := "") {

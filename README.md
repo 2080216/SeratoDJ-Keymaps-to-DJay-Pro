@@ -50,7 +50,7 @@ Serato keys with no djay equivalent do nothing, so they can't set off a differen
 
 **Special keys**
 
-- **Ctrl+F**: jumps to djay's search box and pauses the translation, so letters type normally. Enter, Esc or Tab turns it back on.
+- **Search box**: while the cursor is in djay's search box, the translation pauses so letters type normally. Click it, or press **Ctrl+F** to jump there. Click anywhere else and the Serato keys come back on; after Ctrl+F, Enter, Esc or Tab also turns them back on. A tooltip shows each switch, and the tray icon's tooltip says "paused (search)".
 - **Ctrl+Alt+K**: turns the whole layer on or off.
 
 While the script runs, djay's own shortcuts on keys that Serato uses stop working. For example, djay's sync key is now Serato's hot cue 2; use the on-screen Sync button instead.

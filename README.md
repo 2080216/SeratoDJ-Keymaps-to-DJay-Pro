@@ -32,7 +32,7 @@ You can also download the repo as a ZIP, unzip it, and run `.\install.ps1` (add 
 |---|---|
 | W / S | Play/Pause |
 | Q / A | Reverse |
-| 1–4 / 6–9 | Hot cues 1–4 (djay has 4 per deck) |
+| 1–4 / 6–9 | Hot cues 1–4 (djay has 4 per deck). Hold to play from the cue on a paused deck; release to return to it, like holding the on-screen pad |
 | Ctrl+1–4 / Ctrl+6–9 | Set hot cue |
 | T, Y / G, H | Pitch bend −/+ (hold) |
 | F5 / F10 | Key lock |

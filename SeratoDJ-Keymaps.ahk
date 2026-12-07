@@ -93,14 +93,37 @@ $h::HoldDown("8")
 $h up::HoldUp("8")
 
 ; ---- Hot cues (djay has 4 per deck) ----------------------------------------
-$1::Send "{w}"
-$2::Send "{e}"
-$3::Send "{r}"
-$4::Send "{t}"
-$6::Send "{o}"
-$7::Send "{i}"
-$8::Send "{u}"
-$9::Send "{y}"
+; The key is held down in djay for as long as you hold it, like holding the
+; on-screen cue button: on a paused deck the track plays from the cue while
+; held and returns to the cue when you let go. Windows' key auto-repeat is
+; filtered out so a held key doesn't re-trigger the cue over and over.
+global CueHeld := Map()
+CueDown(djayKey) {
+    if CueHeld.Has(djayKey) && CueHeld[djayKey]
+        return
+    CueHeld[djayKey] := true
+    Send "{" djayKey " down}"
+}
+CueUp(djayKey) {
+    CueHeld[djayKey] := false
+    Send "{" djayKey " up}"
+}
+$1::CueDown("w")
+$1 up::CueUp("w")
+$2::CueDown("e")
+$2 up::CueUp("e")
+$3::CueDown("r")
+$3 up::CueUp("r")
+$4::CueDown("t")
+$4 up::CueUp("t")
+$6::CueDown("o")
+$6 up::CueUp("o")
+$7::CueDown("i")
+$7 up::CueUp("i")
+$8::CueDown("u")
+$8 up::CueUp("u")
+$9::CueDown("y")
+$9 up::CueUp("y")
 $^1::Send "!w"                ; set cue 1 deck 1
 $^2::Send "!e"
 $^3::Send "!r"
